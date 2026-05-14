@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+    <title>TodoList - CodeAlpha</title>
+    <style>
+      /* Base Reset & Core Styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: #f4f6f9;
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      /* Container Card */
+      section {
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        max-width: 480px;
+        width: 100%;
+      }
+
+      /* Typography */
+      h1 {
+        font-size: 1.8rem;
+        color: #1a1a1a;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      p {
+        font-size: 0.9rem;
+        color: #666;
+        line-height: 1.5;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      /* Input and Main Button Arrangement */
+      #TaskIInput {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s ease;
+        margin-bottom: 12px;
+      }
+
+      #TaskIInput:focus {
+        border-color: #4a90e2;
+      }
+
+      #add-task {
+        width: 100%;
+        padding: 12px;
+        background-color: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        margin-bottom: 25px;
+      }
+
+      #add-task:hover {
+        background-color: #357abd;
+      }
+
+      /* Dynamic Todo List Items */
+      #todo-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+      }
+
+      #todo-list li {
+        display: flex;
+        align-items: center;
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #eaeaea;
+        animation: fadeIn 0.2s ease;
+      }
+
+      /* Checkbox styling adjustment */
+      #todo-list li input[type="checkbox"] {
+        margin-right: 12px;
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+      }
+
+      /* Adjusting text positioning inside the list item */
+      #todo-list li {
+        font-size: 1rem;
+        color: #444;
+      }
+
+      /* Inline delete button layout */
+      #todo-list li button {
+        margin-left: auto;
+        /* Pushes the button to the far right */
+        background-color: #ff4d4d;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background-color 0.2s ease;
+      }
+
+      #todo-list li button:hover {
+        background-color: #e03333;
+      }
+
+      .completed {
+        text-decoration: line-through;
+        color: #888;
+      }
+
+      .clear-input {
+        position: absolute;
+        right: 10px;
+        top: 42%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: #999;
+      }
+
+      /* Subtle entry animation for new tasks */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-5px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <section class="">
+      <h1>TodoList</h1>
+      <p>
+        Welcome to the TodoList project! This is a simple application designed
+        to help you manage your tasks efficiently. You can add, edit, and delete
+        tasks as needed. Stay organized and boost your productivity with our
+        easy-to-use interface.
+      </p>
+      <div class="InputContainer" style="position: relative">
+        <input
+          type="text"
+          name=""
+          id="TaskIInput"
+          placeholder="Enter a new task"
+        />
+        <button class="clear-input" id="clear-input" style="display: none">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+      <ul id="todo-list"></ul>
+      <button id="add-task">Add Task</button>
+    </section>
+    <script>
+      const TaskIInput = document.getElementById("TaskIInput");
+      const todoList = document.getElementById("todo-list");
+      const addTaskButton = document.getElementById("add-task");
+
+      const clearInputButton = document.getElementById("clear-input");
+      TaskIInput.addEventListener("input", () => {
+        if (TaskIInput.value === "") {
+          clearInputButton.style.display = "none";
+        } else {
+          clearInputButton.style.display = "block";
+        }
+      });
+      clearInputButton.addEventListener("click", () => {
+        TaskIInput.value = "";
+        clearInputButton.style.display = "none";
+        TaskIInput.focus();
+      });
+
+      addTaskButton.addEventListener("click", () => {
+        const taskText = TaskIInput.value.trim();
+        if (taskText === "") return; // Quick guard check to prevent adding empty strings
+        TaskIInput.value = "";
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        let textNode = document.createElement("span");
+        textNode.textContent = taskText;
+        let taskItem = document.createElement("li");
+        taskItem.style.display = "flex";
+        taskItem.style.justifyContent = "space-between";
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            textNode.classList.add("completed");
+          } else {
+            textNode.classList.remove("completed");
+          }
+        });
+
+        let EditButton = document.createElement("button");
+        EditButton.textContent = "Edit";
+        EditButton.addEventListener("click", () => {
+          let newTask = prompt("Edit the Task!", textNode.textContent);
+
+          if (newTask !== null) {
+            textNode.textContent =
+              TaskIInput.value === "" ? newTask : textNode.textContent;
+          }
+        });
+
+        let DeleteButton = document.createElement("button");
+        DeleteButton.textContent = "Delete";
+        DeleteButton.addEventListener("click", () => {
+          todoList.removeChild(taskItem);
+        });
+
+        let ButtonContainer = document.createElement("div");
+        ButtonContainer.style.display = "flex";
+        ButtonContainer.style.gap = "0.5rem";
+
+        ButtonContainer.appendChild(EditButton);
+        ButtonContainer.appendChild(DeleteButton);
+
+
+        taskItem.appendChild(checkbox);
+        taskItem.appendChild(textNode);
+        taskItem.appendChild(ButtonContainer);
+        todoList.appendChild(taskItem);
+      });
+    </script>
+  </body>
+</html>
