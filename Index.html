@@ -238,7 +238,7 @@
 
           if (newTask !== null) {
             textNode.textContent =
-              TaskIInput.value === "" ? newTask : textNode.textContent;
+               newTask ;
           }
         });
 
@@ -255,8 +255,10 @@
         ButtonContainer.appendChild(EditButton);
         ButtonContainer.appendChild(DeleteButton);
 
+        // localStorage.setItem("tasks", JSON.stringify(taskText));
 
         taskItem.appendChild(checkbox);
+        // taskItem.appendChild(localStorage.getItem("tasks") || textNode);
         taskItem.appendChild(textNode);
         taskItem.appendChild(ButtonContainer);
         todoList.appendChild(taskItem);
